@@ -22,7 +22,11 @@ export async function entrar(
 
   try {
     const usuario = await prisma.user.findUnique({ where: { email } });
-    if (!usuario || !(await conferirSenha(senha, usuario.passwordHash))) {
+    if (
+      !usuario ||
+      !usuario.passwordHash ||
+      !(await conferirSenha(senha, usuario.passwordHash))
+    ) {
       // Log interno sem expor a senha; mensagem genérica para o usuário.
       logErro("login", new Error("Falha de autenticação"), { email });
       return { erro: MensagensGenericas.credenciaisInvalidas };

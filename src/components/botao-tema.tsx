@@ -1,8 +1,17 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 
 type Tema = "claro" | "escuro";
+
+const ouvintes = new Set<() => void>();
+
+function inscrever(callback: () => void) {
+  ouvintes.add(callback);
+  return () => {
+    ouvintes.delete(callback);
+  };
+}
 
 function lerTema(): Tema {
   if (typeof document === "undefined") return "escuro";
@@ -11,12 +20,12 @@ function lerTema(): Tema {
   return window.matchMedia("(prefers-color-scheme: light)").matches ? "claro" : "escuro";
 }
 
-export default function BotaoTema() {
-  const [tema, setTema] = useState<Tema>("escuro");
+function lerTemaServidor(): Tema {
+  return "escuro";
+}
 
-  useEffect(() => {
-    setTema(lerTema());
-  }, []);
+export default function BotaoTema() {
+  const tema = useSyncExternalStore(inscrever, lerTema, lerTemaServidor);
 
   function alternar() {
     const novo: Tema = tema === "claro" ? "escuro" : "claro";
@@ -26,7 +35,7 @@ export default function BotaoTema() {
     } catch {
       // armazenamento indisponível: mantém só na sessão atual
     }
-    setTema(novo);
+    ouvintes.forEach((fn) => fn());
   }
 
   return (

@@ -4,6 +4,7 @@ import BotaoTema from "@/components/botao-tema";
 import { obterConfiguracoes } from "@/lib/configuracoes";
 
 export const metadata: Metadata = { title: "Acesso — TechAssist" };
+export const instant = false;
 
 export default async function PaginaAcesso() {
   const config = await obterConfiguracoes();
