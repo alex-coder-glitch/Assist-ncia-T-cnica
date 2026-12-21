@@ -1,0 +1,176 @@
+@import "tailwindcss";
+
+/* Tema escuro: padrão quando não há preferência salva */
+:root {
+  --fundo: #0b1220;
+  --superficie: #131c2e;
+  --superficie-forte: #1a2540;
+  --borda: rgba(231, 234, 242, 0.1);
+  --primaria: #38bdf8;
+  --primaria-forte: #7dd3fc;
+  --texto: #e7eaf2;
+  --texto-suave: #9aa3b5;
+  --ok-fundo: rgba(16, 185, 129, 0.15);
+  --ok-borda: rgba(16, 185, 129, 0.4);
+  --ok-texto: #6ee7b7;
+  --erro-fundo: rgba(239, 68, 68, 0.12);
+  --erro-borda: rgba(239, 68, 68, 0.45);
+  --erro-texto: #fca5a5;
+}
+
+/* Tema claro explícito (botão) */
+:root[data-tema="claro"] {
+  --fundo: #f4f6fa;
+  --superficie: #ffffff;
+  --superficie-forte: #e8ecf4;
+  --borda: rgba(15, 23, 42, 0.12);
+  --primaria: #2563eb;
+  --primaria-forte: #1d4ed8;
+  --texto: #141b30;
+  --texto-suave: #5a6478;
+  --ok-fundo: rgba(5, 150, 105, 0.1);
+  --ok-borda: rgba(5, 150, 105, 0.35);
+  --ok-texto: #047857;
+  --erro-fundo: rgba(220, 38, 38, 0.08);
+  --erro-borda: rgba(220, 38, 38, 0.35);
+  --erro-texto: #b91c1c;
+}
+
+/* Sem escolha salva: segue a preferência do sistema */
+@media (prefers-color-scheme: light) {
+  :root:not([data-tema="escuro"]) {
+    --fundo: #f4f6fa;
+    --superficie: #ffffff;
+    --superficie-forte: #e8ecf4;
+    --borda: rgba(15, 23, 42, 0.12);
+    --primaria: #2563eb;
+    --primaria-forte: #1d4ed8;
+    --texto: #141b30;
+    --texto-suave: #5a6478;
+    --ok-fundo: rgba(5, 150, 105, 0.1);
+    --ok-borda: rgba(5, 150, 105, 0.35);
+    --ok-texto: #047857;
+    --erro-fundo: rgba(220, 38, 38, 0.08);
+    --erro-borda: rgba(220, 38, 38, 0.35);
+    --erro-texto: #b91c1c;
+  }
+}
+
+@theme inline {
+  --color-fundo: var(--fundo);
+  --color-superficie: var(--superficie);
+  --color-superficie-forte: var(--superficie-forte);
+  --color-borda: var(--borda);
+  --color-primaria: var(--primaria);
+  --color-primaria-forte: var(--primaria-forte);
+  --color-texto: var(--texto);
+  --color-texto-suave: var(--texto-suave);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+/* Utilitários semânticos que trocam sozinhos com o tema */
+.texto-ok { color: var(--ok-texto); }
+.fundo-ok { background-color: var(--ok-fundo); }
+.borda-ok { border-color: var(--ok-borda); }
+.texto-erro { color: var(--erro-texto); }
+.fundo-erro { background-color: var(--erro-fundo); }
+.borda-erro { border-color: var(--erro-borda); }
+
+/* Campos de formulário: sempre legíveis nos dois temas */
+.campo {
+  background-color: var(--fundo);
+  border: 1px solid var(--borda);
+  color: var(--texto);
+  border-radius: 0.5rem;
+  padding: 0.625rem 0.75rem;
+  outline: none;
+}
+.campo:focus { border-color: var(--primaria); }
+
+body {
+  background: var(--fundo);
+  color: var(--texto);
+  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+}
+
+/* ===== Marquee ===== */
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.anim-marquee {
+  animation: marquee 28s linear infinite;
+}
+
+/* ===== Foto viva no topo (respiração Ken Burns) ===== */
+@keyframes respirar {
+  0% { transform: scale(1) translateY(0); }
+  50% { transform: scale(1.08) translateY(-1.5%); }
+  100% { transform: scale(1) translateY(0); }
+}
+.anim-foto-viva {
+  animation: respirar 14s ease-in-out infinite;
+}
+
+/* ===== Skeleton ===== */
+@keyframes brilho-skeleton {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--superficie) 25%,
+    var(--superficie-forte) 50%,
+    var(--superficie) 75%
+  );
+  background-size: 200% 100%;
+  animation: brilho-skeleton 1.4s linear infinite;
+  border-radius: 0.5rem;
+}
+
+/* ===== Revelação por scroll ===== */
+.revelar {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+.revelar.visivel {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ===== Texto revelado por máscara ===== */
+.mascara-texto {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+.mascara-texto > span {
+  display: inline-block;
+  transform: translateY(110%);
+  transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.mascara-texto.visivel > span {
+  transform: translateY(0);
+}
+
+/* ===== View transitions ===== */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.25s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-marquee,
+  .anim-foto-viva,
+  .skeleton {
+    animation: none;
+  }
+  .revelar {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}

@@ -1,0 +1,93 @@
+import { Suspense } from "react";
+import type { Metadata } from "next";
+import { prisma } from "@/lib/db";
+import Breadcrumb from "@/components/breadcrumb";
+import { SkeletonTabela } from "@/components/skeleton";
+import FormNovoEquipamento from "./FormNovoEquipamento";
+import AcoesEquipamento from "./AcoesEquipamento";
+
+export const metadata: Metadata = { title: "Equipamentos — Gestão" };
+
+async function Conteudo() {
+  const [equipamentos, clientes] = await Promise.all([
+    prisma.equipment.findMany({
+      orderBy: { createdAt: "desc" },
+      include: { client: true, _count: { select: { orders: true } } },
+    }),
+    prisma.client.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true } }),
+  ]);
+
+  return (
+    <>
+      <section className="rounded-2xl border border-borda bg-superficie/50 p-6">
+        <h2 className="mb-5 font-semibold">Novo equipamento</h2>
+        <FormNovoEquipamento clientes={clientes} />
+      </section>
+
+      <div className="mt-10">
+        {equipamentos.length === 0 ? (
+          <p className="rounded-2xl border border-borda bg-superficie/40 p-8 text-center text-texto-suave">
+            Nenhum equipamento cadastrado ainda.
+          </p>
+        ) : (
+          <div className="overflow-x-auto rounded-2xl border border-borda">
+            <table className="w-full min-w-[760px] text-left text-sm">
+              <thead className="border-b border-borda bg-superficie/60 text-xs uppercase tracking-wider text-texto-suave">
+                <tr>
+                  <th className="px-4 py-3">Cliente</th>
+                  <th className="px-4 py-3">Equipamento</th>
+                  <th className="px-4 py-3">Série</th>
+                  <th className="px-4 py-3">Garantia</th>
+                  <th className="px-4 py-3">Ordens</th>
+                  <th className="px-4 py-3"><span className="sr-only">Ações</span></th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-borda">
+                {equipamentos.map((e) => (
+                  <tr key={e.id} className="bg-superficie/30 hover:bg-superficie/60">
+                    <td className="px-4 py-3 font-medium">{e.client.name}</td>
+                    <td className="px-4 py-3">
+                      {e.type}
+                      {e.brand || e.model ? (
+                        <span className="text-texto-suave">
+                          {" "}— {[e.brand, e.model].filter(Boolean).join(" ")}
+                        </span>
+                      ) : null}
+                    </td>
+                    <td className="px-4 py-3 text-xs text-texto-suave">{e.serial ?? "—"}</td>
+                    <td className="px-4 py-3 text-xs text-texto-suave">
+                      {e.warrantyUntil
+                        ? e.warrantyUntil.toLocaleDateString("pt-BR")
+                        : "—"}
+                    </td>
+                    <td className="px-4 py-3">{e._count.orders}</td>
+                    <td className="px-4 py-3 text-right">
+                      <AcoesEquipamento equipmentId={e.id} />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+    </>
+  );
+}
+
+export default function PaginaEquipamentos() {
+  return (
+    <div>
+      <Breadcrumb itens={[{ rotulo: "Gestão", href: "/gestao" }, { rotulo: "Equipamentos" }]} />
+      <h1 className="text-2xl font-bold">Equipamentos</h1>
+      <p className="mt-1 text-sm text-texto-suave">
+        Cadastro de aparelhos por cliente, com marca, modelo e garantia.
+      </p>
+      <div className="mt-8">
+        <Suspense fallback={<SkeletonTabela linhas={6} colunas={6} />}>
+          <Conteudo />
+        </Suspense>
+      </div>
+    </div>
+  );
+}

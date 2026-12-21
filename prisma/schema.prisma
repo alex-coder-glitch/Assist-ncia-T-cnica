@@ -1,0 +1,147 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model User {
+  id           Int       @id @default(autoincrement())
+  name         String
+  email        String     @unique
+  passwordHash String
+  createdAt    DateTime  @default(now())
+  sessions       Session[]
+  orders         OrderItem[]
+  transactions   Transaction[]
+}
+
+model Session {
+  id        String   @id
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+}
+
+model Client {
+  id        Int         @id @default(autoincrement())
+  name      String
+  phone     String
+  email     String?
+  address   String?
+  notes     String?
+  createdAt DateTime    @default(now())
+  orders    OrderItem[]
+  equipment Equipment[]
+}
+
+model ServiceItem {
+  id          Int         @id @default(autoincrement())
+  name        String
+  description String?
+  basePrice   Decimal     @default(0)
+  active      Boolean     @default(true)
+  createdAt   DateTime    @default(now())
+  orders      OrderItem[]
+}
+
+model Equipment {
+  id            Int         @id @default(autoincrement())
+  clientId      Int
+  client        Client      @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  type          String
+  brand         String?
+  model         String?
+  serial        String?
+  warrantyUntil DateTime?
+  createdAt     DateTime    @default(now())
+  orders        OrderItem[]
+}
+
+model Part {
+  id        Int         @id @default(autoincrement())
+  name      String
+  category  String?
+  stock     Int         @default(0)
+  minStock  Int         @default(0)
+  costPrice Decimal      @default(0)
+  salePrice Decimal      @default(0)
+  active    Boolean     @default(true)
+  createdAt DateTime    @default(now())
+  orderParts OrderPart[]
+}
+
+model OrderPart {
+  id        Int      @id @default(autoincrement())
+  orderId   Int
+  order     OrderItem @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  partId    Int
+  part      Part     @relation(fields: [partId], references: [id])
+  quantity  Int      @default(1)
+  unitPrice Decimal   @default(0)
+  createdAt DateTime @default(now())
+
+  @@unique([orderId, partId])
+}
+
+model OrderItem {
+  id             Int         @id @default(autoincrement())
+  code           String      @unique
+  clientId       Int
+  client         Client      @relation(fields: [clientId], references: [id])
+  serviceItemId  Int?
+  serviceItem    ServiceItem? @relation(fields: [serviceItemId], references: [id])
+  equipmentId    Int?
+  equipment      Equipment?  @relation(fields: [equipmentId], references: [id])
+  userId         Int?
+  user           User?       @relation(fields: [userId], references: [id])
+  device         String
+  serial         String?
+  issue          String
+  status         String      @default("RECEBIDO")
+  priority       String      @default("NORMAL")
+  estimatedCost  Decimal?
+  finalCost      Decimal?
+  expectedDate   DateTime?
+  deliveredAt    DateTime?
+  entryDate      DateTime?
+  exitDate       DateTime?
+  internalNotes  String?
+  diagnosis      String?
+  cause          String?
+  solution       String?
+  warrantyUntil  DateTime?
+  paymentStatus  String      @default("PENDENTE")
+  paymentMethod  String?
+  paidAt         DateTime?
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+  orderParts     OrderPart[]
+  transactions   Transaction[]
+}
+
+model Transaction {
+  id          Int      @id @default(autoincrement())
+  type        String   // ENTRADA | SAIDA
+  category    String
+  description String
+  amount      Decimal
+  date        DateTime @default(now())
+  method      String?
+  orderId     Int?
+  order       OrderItem? @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  userId      Int?
+  user        User?    @relation(fields: [userId], references: [id])
+  createdAt   DateTime @default(now())
+}
+
+model Settings {
+  id        Int      @id @default(1)
+  name      String   @default("TechAssist")
+  phone     String?
+  email     String?
+  address   String?
+  updatedAt DateTime @updatedAt
+}
