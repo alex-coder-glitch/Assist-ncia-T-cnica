@@ -88,10 +88,27 @@
 }
 .campo:focus { border-color: var(--primaria); }
 
+html,
+body {
+  overflow-x: clip;
+}
+
 body {
   background: var(--fundo);
   color: var(--texto);
   font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+}
+
+@media (max-width: 767px) {
+  input:not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
 /* ===== Marquee ===== */

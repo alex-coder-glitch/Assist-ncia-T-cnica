@@ -51,7 +51,7 @@ export default function FormNovoCliente() {
         <button
           type="submit"
           disabled={salvando}
-          className="rounded-xl bg-primaria px-5 py-2.5 text-sm font-semibold text-fundo transition-transform hover:scale-[1.02] hover:bg-primaria-forte disabled:opacity-60"
+          className="w-full rounded-xl bg-primaria px-5 py-2.5 text-sm font-semibold text-fundo transition-transform hover:scale-[1.02] hover:bg-primaria-forte disabled:opacity-60 sm:w-auto"
         >
           {salvando ? "Salvando…" : "Salvar cliente"}
         </button>

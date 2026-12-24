@@ -33,11 +33,11 @@ export default function PaginaNovaOS() {
           { rotulo: "Nova ordem" },
         ]}
       />
-      <h1 className="text-2xl font-bold">Nova ordem de serviço</h1>
+      <h1 className="text-xl font-bold sm:text-2xl">Nova ordem de serviço</h1>
       <p className="mt-1 text-sm text-texto-suave">
         Cliente novo ou já cadastrado? Basta informar o telefone — a busca é automática.
       </p>
-      <div className="mt-8 rounded-2xl border border-borda bg-superficie/50 p-6">
+      <div className="mt-6 rounded-2xl border border-borda bg-superficie/50 p-4 sm:mt-8 sm:p-6">
         <Suspense
           fallback={
             <div className="grid gap-4">

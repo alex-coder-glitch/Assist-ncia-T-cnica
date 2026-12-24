@@ -52,7 +52,7 @@ export default function FormNovaPeca() {
         <p className="fundo-erro borda-erro texto-erro rounded-lg border px-3 py-2 text-sm md:col-span-2">{estado.erro}</p>
       ) : null}
       <div className="md:col-span-2">
-        <button type="submit" disabled={salvando} className="rounded-xl bg-primaria px-6 py-2.5 font-semibold text-fundo transition-transform hover:scale-[1.02] hover:bg-primaria-forte disabled:opacity-60">
+        <button type="submit" disabled={salvando} className="w-full rounded-xl bg-primaria px-6 py-2.5 font-semibold text-fundo transition-transform hover:scale-[1.02] hover:bg-primaria-forte disabled:opacity-60 sm:w-auto">
           {salvando ? "Salvando…" : "Cadastrar peça"}
         </button>
       </div>

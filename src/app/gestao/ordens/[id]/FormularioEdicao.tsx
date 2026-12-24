@@ -4,11 +4,19 @@ import { useActionState } from "react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { atualizarOrdem, type EstadoEdicao } from "./actions";
-import { PRIORIDADES, STATUS_PAGAMENTO, METODOS_PAGAMENTO } from "@/lib/constantes";
+import {
+  PRIORIDADES,
+  STATUS_PAGAMENTO,
+  METODOS_PAGAMENTO,
+  TIPOS_EQUIPAMENTO,
+} from "@/lib/constantes";
 import { useToast } from "@/components/toast";
 
 export default function FormularioEdicao({
   orderId,
+  device,
+  brand,
+  model,
   serial,
   issue,
   notes,
@@ -23,6 +31,9 @@ export default function FormularioEdicao({
   paymentMethod,
 }: {
   orderId: number;
+  device: string;
+  brand: string;
+  model: string;
   serial: string;
   issue: string;
   notes: string;
@@ -62,6 +73,46 @@ export default function FormularioEdicao({
   return (
     <form action={action} className="grid gap-5 md:grid-cols-2">
       <label className="flex flex-col gap-1.5 text-sm">
+        <span className="text-texto-suave">
+          Tipo de equipamento <span className="texto-erro">*</span>
+        </span>
+        <select
+          name="device"
+          required
+          defaultValue={device}
+          className="rounded-lg border border-borda bg-fundo px-3 py-2.5 outline-none focus:border-primaria"
+        >
+          <option value="" disabled>Selecione…</option>
+          {device &&
+          !(TIPOS_EQUIPAMENTO as readonly string[]).includes(device) ? (
+            <option value={device}>{device}</option>
+          ) : null}
+          {TIPOS_EQUIPAMENTO.map((t) => (
+            <option key={t} value={t}>{t}</option>
+          ))}
+        </select>
+      </label>
+      <label className="flex flex-col gap-1.5 text-sm">
+        <span className="text-texto-suave">Marca</span>
+        <input
+          name="brand"
+          defaultValue={brand}
+          maxLength={60}
+          placeholder="Ex.: Samsung, Apple, Dell"
+          className="rounded-lg border border-borda bg-fundo px-3 py-2.5 outline-none focus:border-primaria"
+        />
+      </label>
+      <label className="flex flex-col gap-1.5 text-sm">
+        <span className="text-texto-suave">Modelo</span>
+        <input
+          name="model"
+          defaultValue={model}
+          maxLength={80}
+          placeholder="Ex.: Galaxy A54, Inspiron 15"
+          className="rounded-lg border border-borda bg-fundo px-3 py-2.5 outline-none focus:border-primaria"
+        />
+      </label>
+      <label className="flex flex-col gap-1.5 text-sm">
         <span className="text-texto-suave">Nº de série</span>
         <input name="serial" defaultValue={serial} maxLength={80} className="rounded-lg border border-borda bg-fundo px-3 py-2.5 outline-none focus:border-primaria" />
       </label>
@@ -74,8 +125,10 @@ export default function FormularioEdicao({
         </select>
       </label>
       <label className="flex flex-col gap-1.5 text-sm md:col-span-2">
-        <span className="text-texto-suave">Defeito relatado</span>
-        <textarea name="issue" rows={3} defaultValue={issue} maxLength={1500} className="rounded-lg border border-borda bg-fundo px-3 py-2.5 outline-none focus:border-primaria" />
+        <span className="text-texto-suave">
+          Defeito relatado <span className="texto-erro">*</span>
+        </span>
+        <textarea name="issue" required rows={3} defaultValue={issue} maxLength={1500} className="rounded-lg border border-borda bg-fundo px-3 py-2.5 outline-none focus:border-primaria" />
       </label>
       <label className="flex flex-col gap-1.5 text-sm md:col-span-2">
         <span className="text-texto-suave">Diagnóstico</span>
@@ -129,7 +182,7 @@ export default function FormularioEdicao({
         <button
           type="submit"
           disabled={salvando}
-          className="rounded-xl bg-primaria px-6 py-2.5 font-semibold text-fundo transition-transform hover:scale-[1.02] hover:bg-primaria-forte disabled:opacity-60"
+          className="w-full rounded-xl bg-primaria px-6 py-2.5 font-semibold text-fundo transition-transform hover:scale-[1.02] hover:bg-primaria-forte disabled:opacity-60 sm:w-auto"
         >
           {salvando ? "Salvando…" : "Salvar alterações"}
         </button>

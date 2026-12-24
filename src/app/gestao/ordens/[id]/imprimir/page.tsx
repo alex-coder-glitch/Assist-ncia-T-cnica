@@ -1,6 +1,10 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { asc, eq } from "drizzle-orm";
+import { db } from "@/db";
+import { orderPhotos } from "@/db/schema";
 import { prisma } from "@/lib/db";
 import { obterConfiguracoes } from "@/lib/configuracoes";
 import { rotuloStatus, rotuloPagamento, rotuloMetodoPagamento } from "@/lib/constantes";
@@ -17,7 +21,19 @@ function dataOuTraco(valor: Date | null | undefined): string {
   return valor ? valor.toLocaleDateString("pt-BR") : "—";
 }
 
-export default async function PaginaImprimir({
+export default function PaginaImprimir({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  return (
+    <Suspense fallback={<div className="skeleton mx-auto h-96 max-w-3xl" />}>
+      <ConteudoImprimir params={params} />
+    </Suspense>
+  );
+}
+
+async function ConteudoImprimir({
   params,
 }: {
   params: Promise<{ id: string }>;
@@ -26,7 +42,7 @@ export default async function PaginaImprimir({
   const orderId = Number(id);
   if (!Number.isInteger(orderId)) notFound();
 
-  const [ordem, config] = await Promise.all([
+  const [ordem, config, fotos] = await Promise.all([
     prisma.orderItem.findUnique({
       where: { id: orderId },
       include: {
@@ -36,6 +52,15 @@ export default async function PaginaImprimir({
       },
     }),
     obterConfiguracoes(),
+    db
+      .select({
+        id: orderPhotos.id,
+        fileName: orderPhotos.fileName,
+        caption: orderPhotos.caption,
+      })
+      .from(orderPhotos)
+      .where(eq(orderPhotos.orderId, orderId))
+      .orderBy(asc(orderPhotos.createdAt), asc(orderPhotos.id)),
   ]);
   if (!ordem) notFound();
 
@@ -53,9 +78,9 @@ export default async function PaginaImprimir({
         <BotaoImprimir />
       </div>
 
-      <article className="rounded-2xl border border-borda bg-superficie/50 p-6 print:border-0 print:bg-white print:p-0 print:text-black">
+      <article className="rounded-2xl border border-borda bg-superficie/50 p-4 sm:p-6 print:border-0 print:bg-white print:p-0 print:text-black">
         <header className="border-b border-borda pb-4 print:border-black/20">
-          <h1 className="text-2xl font-bold">Ordem de Serviço</h1>
+          <h1 className="text-xl font-bold sm:text-2xl">Ordem de Serviço</h1>
           <p className="mt-1 text-sm text-texto-suave print:text-black/70">
             {config.name} • Gerado em {new Date().toLocaleDateString("pt-BR")} às{" "}
             {new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}
@@ -80,8 +105,16 @@ export default async function PaginaImprimir({
             <dd>{ordem.client.phone}</dd>
           </div>
           <div>
-            <dt className="text-texto-suave print:text-black/60">Equipamento</dt>
+            <dt className="text-texto-suave print:text-black/60">Tipo de equipamento</dt>
             <dd>{ordem.device}</dd>
+          </div>
+          <div>
+            <dt className="text-texto-suave print:text-black/60">Marca</dt>
+            <dd>{ordem.brand ?? "—"}</dd>
+          </div>
+          <div>
+            <dt className="text-texto-suave print:text-black/60">Modelo</dt>
+            <dd>{ordem.model ?? "—"}</dd>
           </div>
           <div>
             <dt className="text-texto-suave print:text-black/60">Nº de série</dt>
@@ -147,26 +180,28 @@ export default async function PaginaImprimir({
           {ordem.orderParts.length === 0 ? (
             <p className="mt-2 text-sm text-texto-suave print:text-black/70">Nenhuma peça vinculada.</p>
           ) : (
-            <table className="mt-2 w-full text-left text-sm">
-              <thead>
-                <tr className="border-b border-borda text-xs uppercase tracking-wider text-texto-suave print:border-black/20 print:text-black/60">
-                  <th className="py-2">Peça</th>
-                  <th className="py-2">Qtd.</th>
-                  <th className="py-2">Unit.</th>
-                  <th className="py-2 text-right">Subtotal</th>
-                </tr>
-              </thead>
-              <tbody>
-                {ordem.orderParts.map((p) => (
-                  <tr key={p.id} className="border-b border-borda/50 print:border-black/10">
-                    <td className="py-2">{p.part.name}</td>
-                    <td className="py-2">{p.quantity}</td>
-                    <td className="py-2">{moeda(p.unitPrice)}</td>
-                    <td className="py-2 text-right">{moeda(Number(p.unitPrice) * p.quantity)}</td>
+            <div className="mt-2 overflow-x-auto">
+              <table className="w-full min-w-[360px] text-left text-sm">
+                <thead>
+                  <tr className="border-b border-borda text-xs uppercase tracking-wider text-texto-suave print:border-black/20 print:text-black/60">
+                    <th className="py-2 pr-2">Peça</th>
+                    <th className="py-2 px-2">Qtd.</th>
+                    <th className="py-2 px-2">Unit.</th>
+                    <th className="py-2 pl-2 text-right">Subtotal</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {ordem.orderParts.map((p) => (
+                    <tr key={p.id} className="border-b border-borda/50 print:border-black/10">
+                      <td className="py-2 pr-2">{p.part.name}</td>
+                      <td className="py-2 px-2">{p.quantity}</td>
+                      <td className="py-2 px-2">{moeda(p.unitPrice)}</td>
+                      <td className="py-2 pl-2 text-right">{moeda(Number(p.unitPrice) * p.quantity)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           )}
           <p className="mt-2 text-sm font-semibold">
             Total de peças: {totalPecas.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
@@ -193,6 +228,32 @@ export default async function PaginaImprimir({
             </div>
           </dl>
         </section>
+
+        {fotos.length > 0 ? (
+          <section className="mt-6 border-t border-borda pt-4 print:border-black/20">
+            <h2 className="font-semibold">Fotos do equipamento</h2>
+            <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {fotos.map((f, idx) => (
+                <figure
+                  key={f.id}
+                  className="break-inside-avoid overflow-hidden rounded-lg border border-borda print:border-black/20"
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={`/api/ordens/${ordem.id}/fotos/${f.id}`}
+                    alt={f.caption || `Foto ${idx + 1} da ordem`}
+                    className="h-52 w-full bg-superficie object-contain print:bg-white"
+                  />
+                  {f.caption ? (
+                    <figcaption className="border-t border-borda px-2.5 py-1.5 text-xs text-texto-suave print:border-black/15 print:text-black/70">
+                      {f.caption}
+                    </figcaption>
+                  ) : null}
+                </figure>
+              ))}
+            </div>
+          </section>
+        ) : null}
       </article>
     </div>
   );

@@ -87,6 +87,8 @@ export const orderItems = pgTable("order_items", {
   equipmentId: integer("equipment_id").references(() => equipment.id),
   userId: integer("user_id").references(() => users.id),
   device: text("device").notNull(),
+  brand: text("brand"),
+  model: text("model"),
   serial: text("serial"),
   issue: text("issue").notNull(),
   status: text("status").default("ABERTA").notNull(),
@@ -132,6 +134,19 @@ export const orderParts = pgTable(
     ),
   ]
 );
+
+export const orderPhotos = pgTable("order_photos", {
+  id: serial("id").primaryKey(),
+  orderId: integer("order_id")
+    .notNull()
+    .references(() => orderItems.id, { onDelete: "cascade" }),
+  fileName: text("file_name").notNull(),
+  mimeType: text("mime_type").notNull(),
+  sizeBytes: integer("size_bytes").notNull(),
+  caption: text("caption"),
+  dataBase64: text("data_base64").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
 
 export const transactions = pgTable("transactions", {
   id: serial("id").primaryKey(),
@@ -209,6 +224,7 @@ export const orderItemsRelations = relations(orderItems, ({ one, many }) => ({
     references: [users.id],
   }),
   orderParts: many(orderParts),
+  orderPhotos: many(orderPhotos),
   transactions: many(transactions),
 }));
 
@@ -220,6 +236,13 @@ export const orderPartsRelations = relations(orderParts, ({ one }) => ({
   part: one(parts, {
     fields: [orderParts.partId],
     references: [parts.id],
+  }),
+}));
+
+export const orderPhotosRelations = relations(orderPhotos, ({ one }) => ({
+  order: one(orderItems, {
+    fields: [orderPhotos.orderId],
+    references: [orderItems.id],
   }),
 }));
 

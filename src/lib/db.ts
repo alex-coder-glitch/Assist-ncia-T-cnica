@@ -132,6 +132,22 @@ function buildOrderConditions(
         orConds.push(ilike(orderItems.device, `%${q}%`));
       }
       if (
+        c.brand &&
+        typeof c.brand === "object" &&
+        "contains" in (c.brand as Record<string, unknown>)
+      ) {
+        const q = String((c.brand as { contains: unknown }).contains ?? "");
+        orConds.push(ilike(orderItems.brand, `%${q}%`));
+      }
+      if (
+        c.model &&
+        typeof c.model === "object" &&
+        "contains" in (c.model as Record<string, unknown>)
+      ) {
+        const q = String((c.model as { contains: unknown }).contains ?? "");
+        orConds.push(ilike(orderItems.model, `%${q}%`));
+      }
+      if (
         c.issue &&
         typeof c.issue === "object" &&
         "contains" in (c.issue as Record<string, unknown>)
@@ -916,6 +932,8 @@ function buildModels(conn: DbOrTx) {
               equipmentId: orderItems.equipmentId,
               userId: orderItems.userId,
               device: orderItems.device,
+              brand: orderItems.brand,
+              model: orderItems.model,
               serial: orderItems.serial,
               issue: orderItems.issue,
               status: orderItems.status,
@@ -1017,6 +1035,8 @@ function buildModels(conn: DbOrTx) {
               equipmentId: orderItems.equipmentId,
               userId: orderItems.userId,
               device: orderItems.device,
+              brand: orderItems.brand,
+              model: orderItems.model,
               serial: orderItems.serial,
               issue: orderItems.issue,
               status: orderItems.status,
@@ -1112,6 +1132,8 @@ function buildModels(conn: DbOrTx) {
           serviceItemId?: number | null;
           equipmentId?: number | null;
           device: string;
+          brand?: string | null;
+          model?: string | null;
           serial?: string | null;
           issue: string;
           status?: string;
@@ -1134,6 +1156,8 @@ function buildModels(conn: DbOrTx) {
               serviceItemId: data.serviceItemId ?? null,
               equipmentId: data.equipmentId ?? null,
               device: data.device,
+              brand: data.brand ?? null,
+              model: data.model ?? null,
               serial: data.serial ?? null,
               issue: data.issue,
               status: data.status ?? "ABERTA",
@@ -1161,6 +1185,9 @@ function buildModels(conn: DbOrTx) {
           deliveredAt?: Date | null;
           exitDate?: Date | null;
           internalNotes?: string | null;
+          device?: string;
+          brand?: string | null;
+          model?: string | null;
           serial?: string | null;
           issue?: string;
           diagnosis?: string | null;
@@ -1183,6 +1210,9 @@ function buildModels(conn: DbOrTx) {
           if (data.exitDate !== undefined) setData.exitDate = data.exitDate;
           if (data.internalNotes !== undefined)
             setData.internalNotes = data.internalNotes;
+          if (data.device !== undefined) setData.device = data.device;
+          if (data.brand !== undefined) setData.brand = data.brand;
+          if (data.model !== undefined) setData.model = data.model;
           if (data.serial !== undefined) setData.serial = data.serial;
           if (data.issue !== undefined) setData.issue = data.issue;
           if (data.diagnosis !== undefined) setData.diagnosis = data.diagnosis;

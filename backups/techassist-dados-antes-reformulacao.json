@@ -1,0 +1,146 @@
+{
+  "exportedAt": "2026-12-24T00:15:28.950268+00:00",
+  "app": "TechAssist",
+  "note": "Snapshot pre-reformulacao (exclui sessions, password_hash e base64 das fotos; exportacao completa com fotos sera disponibilizada em Configuracoes > Backup autenticado)",
+  "users": [
+    {
+      "id": 1,
+      "uid": "WWZLHBC6dhblHSc34Zbg2aiRy1x1",
+      "name": "alex sandro marques",
+      "email": "lequinhojf@gmail.com",
+      "created_at": "2026-12-21T11:33:30.801608"
+    }
+  ],
+  "settings": [
+    {
+      "id": 1,
+      "name": "TechAssist",
+      "phone": null,
+      "email": null,
+      "address": null,
+      "updated_at": "2026-12-21T11:11:42.11558"
+    }
+  ],
+  "clients": [
+    {
+      "id": 3,
+      "name": "João da Silva",
+      "phone": "1134567890",
+      "email": null,
+      "address": null,
+      "notes": null,
+      "created_at": "2026-12-23T23:56:25.519185"
+    }
+  ],
+  "service_items": [
+    {
+      "id": 1,
+      "name": "Troca de tela (notebook/smartphone)",
+      "description": "Diagnóstico + tela nova com garantia de 90 dias.",
+      "base_price": 350.00,
+      "active": true,
+      "created_at": "2026-12-21T11:11:42.11558"
+    },
+    {
+      "id": 2,
+      "name": "Formatação e backup de dados",
+      "description": "Sistema reinstalado com backup completo dos seus arquivos.",
+      "base_price": 180.00,
+      "active": true,
+      "created_at": "2026-12-21T11:11:42.11558"
+    },
+    {
+      "id": 3,
+      "name": "Limpeza interna e troca de pasta térmica",
+      "description": "Notebook volta a trabalhar frio e silencioso.",
+      "base_price": 150.00,
+      "active": true,
+      "created_at": "2026-12-21T11:11:42.11558"
+    },
+    {
+      "id": 4,
+      "name": "Troca de bateria",
+      "description": "Bateria nova com 6 meses de garantia.",
+      "base_price": 160.00,
+      "active": true,
+      "created_at": "2026-12-21T11:11:42.11558"
+    },
+    {
+      "id": 5,
+      "name": "Reparo de placa (nível componente)",
+      "description": "Orçamento feito após diagnóstico laboratorial.",
+      "base_price": 400.00,
+      "active": true,
+      "created_at": "2026-12-21T11:11:42.11558"
+    }
+  ],
+  "equipment": [],
+  "parts": [
+    {
+      "id": 1,
+      "name": "AON7408",
+      "category": "Mosfet",
+      "stock": 9,
+      "min_stock": 5,
+      "cost_price": 25.00,
+      "sale_price": 35.00,
+      "active": true,
+      "created_at": "2026-12-23T23:59:59.942817"
+    }
+  ],
+  "order_items": [
+    {
+      "id": 3,
+      "code": "OS-0001",
+      "client_id": 3,
+      "service_item_id": 5,
+      "equipment_id": null,
+      "user_id": 1,
+      "device": "Notebook",
+      "brand": "Samsung",
+      "model": "NP-270",
+      "serial": null,
+      "issue": "Não liga",
+      "status": "ABERTA",
+      "priority": "NORMAL",
+      "estimated_cost": null,
+      "final_cost": 350.00,
+      "expected_date": "2026-12-28T12:00:00",
+      "delivered_at": null,
+      "entry_date": "2026-12-23T23:56:25.621",
+      "exit_date": null,
+      "internal_notes": null,
+      "diagnosis": "Curto na linha de entrada de 19V.",
+      "cause": "Sobrecarga",
+      "solution": "troca de componente danificado na linha de 19V",
+      "warranty_until": "2027-03-28T12:00:00",
+      "payment_status": "PENDENTE",
+      "payment_method": null,
+      "paid_at": null,
+      "created_at": "2026-12-23T23:56:25.653499",
+      "updated_at": "2026-12-24T00:03:37.691"
+    }
+  ],
+  "order_parts": [
+    {
+      "id": 1,
+      "order_id": 3,
+      "part_id": 1,
+      "quantity": 1,
+      "unit_price": 35.00,
+      "created_at": "2026-12-24T00:00:24.229291"
+    }
+  ],
+  "order_photos_meta": [
+    {
+      "id": 2,
+      "order_id": 3,
+      "file_name": "Captura_de_Tela_3.jpg",
+      "mime_type": "image/jpeg",
+      "size_bytes": 175892,
+      "caption": null,
+      "created_at": "2026-12-23T23:56:28.321544"
+    }
+  ],
+  "transactions": []
+}

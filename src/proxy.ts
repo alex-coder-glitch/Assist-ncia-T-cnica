@@ -8,6 +8,11 @@ import type { NextRequest } from "next/server";
  * restrito antes do redirect.
  */
 export function proxy(request: NextRequest) {
+  // Server Actions revalidam a sessão no servidor e retornam redirect Flight válido.
+  // Redirecionar um POST com Next-Action via 307 faz o cliente receber resposta inválida.
+  if (request.method === "POST" && request.headers.has("next-action")) {
+    return NextResponse.next();
+  }
   const token = request.cookies.get("ta_sessao")?.value;
   if (!token) {
     return NextResponse.redirect(new URL("/acesso", request.url));

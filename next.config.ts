@@ -6,7 +6,12 @@ const nextConfig: NextConfig = {
   serverExternalPackages: ["firebase-admin", "pg"],
   allowedDevOrigins: ["*.us-west2.run.app", "localhost:3000"],
   cacheComponents: true,
-  partialPrefetching: true,
+  partialPrefetching: false,
+  experimental: {
+    serverActions: {
+      allowedOrigins: ["*.us-west2.run.app", "localhost:3000"],
+    },
+  },
   turbopack: {
     rules: {
       "*.css": {

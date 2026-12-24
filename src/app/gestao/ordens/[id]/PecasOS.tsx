@@ -47,7 +47,7 @@ export default function PecasOS({
   );
 
   return (
-    <section className="rounded-2xl border border-borda bg-superficie/50 p-6">
+    <section className="rounded-2xl border border-borda bg-superficie/50 p-4 sm:p-6">
       <h2 className="font-semibold">Peças utilizadas</h2>
       <p className="mt-1 text-sm text-texto-suave">
         Adicionar uma peça baixa o estoque automaticamente.
@@ -58,8 +58,8 @@ export default function PecasOS({
       ) : (
         <ul className="mt-4 divide-y divide-borda">
           {pecasUsadas.map((p) => (
-            <li key={p.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
-              <span>
+            <li key={p.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-sm">
+              <span className="min-w-0">
                 {p.part.name}
                 <span className="text-texto-suave"> × {p.quantity}</span>
               </span>
@@ -91,12 +91,12 @@ export default function PecasOS({
         {total.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
       </p>
 
-      <form action={action} className="mt-5 grid gap-3 md:grid-cols-[1fr_auto_auto]">
+      <form action={action} className="mt-5 grid gap-3 sm:grid-cols-[1fr_auto_auto]">
         <select
           name="partId"
           required
           defaultValue=""
-          className="rounded-lg border border-borda bg-fundo px-3 py-2.5 text-sm outline-none focus:border-primaria"
+          className="w-full min-w-0 rounded-lg border border-borda bg-fundo px-3 py-2.5 text-sm outline-none focus:border-primaria"
         >
           <option value="" disabled>Selecione a peça…</option>
           {pecasDisponiveis.map((p) => (
@@ -110,13 +110,13 @@ export default function PecasOS({
           type="number"
           min={1}
           defaultValue={1}
-          className="w-24 rounded-lg border border-borda bg-fundo px-3 py-2.5 text-sm outline-none focus:border-primaria"
+          className="w-full rounded-lg border border-borda bg-fundo px-3 py-2.5 text-sm outline-none focus:border-primaria sm:w-24"
           aria-label="Quantidade"
         />
         <button
           type="submit"
           disabled={salvando || pecasDisponiveis.length === 0}
-          className="rounded-xl bg-primaria px-5 py-2.5 font-semibold text-fundo transition-transform hover:scale-[1.02] hover:bg-primaria-forte disabled:opacity-60"
+          className="w-full rounded-xl bg-primaria px-5 py-2.5 font-semibold text-fundo transition-transform hover:scale-[1.02] hover:bg-primaria-forte disabled:opacity-60 sm:w-auto"
         >
           {salvando ? "Adicionando…" : "Adicionar peça"}
         </button>

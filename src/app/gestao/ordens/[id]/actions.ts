@@ -35,6 +35,18 @@ export async function atualizarOrdem(
         ? Number(valorBruto.replace(",", "."))
         : null;
 
+    const device = limparTexto(formData.get("device"), 60);
+    const brand = limparTexto(formData.get("brand"), 60) || null;
+    const model = limparTexto(formData.get("model"), 80) || null;
+    const issue = limparTexto(formData.get("issue"), 1500);
+
+    if (!device) {
+      return { erro: "Informe o tipo de equipamento." };
+    }
+    if (!issue) {
+      return { erro: "Informe o defeito relatado." };
+    }
+
     const prioridade = limparTexto(formData.get("priority"), 10);
     const paymentStatus = limparTexto(formData.get("paymentStatus"), 20);
     const paymentMethod = limparTexto(formData.get("paymentMethod"), 30) || null;
@@ -42,8 +54,11 @@ export async function atualizarOrdem(
     await prisma.orderItem.update({
       where: { id: orderId },
       data: {
+        device,
+        brand,
+        model,
         serial: limparTexto(formData.get("serial"), 80) || null,
-        issue: limparTexto(formData.get("issue")) || existente.issue,
+        issue,
         internalNotes: limparTexto(formData.get("internalNotes"), 4000) || null,
         diagnosis: limparTexto(formData.get("diagnosis"), 1500) || null,
         cause: limparTexto(formData.get("cause"), 200) || null,

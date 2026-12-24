@@ -46,9 +46,17 @@ export async function criarOS(
   const telefone = limparTelefone(formData.get("telefone"));
   const email = limparEmail(formData.get("email"));
   const equipamento = lerValor(formData, "equipamento", 60);
+  const brand = lerValor(formData, "brand", 60) || null;
+  const model = lerValor(formData, "model", 80) || null;
   const relato = lerValor(formData, "relato");
 
-  if (!nome || !telefone || !equipamento || !relato) {
+  if (!equipamento) {
+    return { erro: "Informe o tipo de equipamento." };
+  }
+  if (!relato) {
+    return { erro: "Informe o defeito relatado." };
+  }
+  if (!nome || !telefone) {
     return { erro: MensagensGenericas.dadosInvalidos };
   }
 
@@ -76,6 +84,8 @@ export async function criarOS(
         clientId: cliente.id,
         userId: usuario.id,
         device: equipamento,
+        brand,
+        model,
         serial: lerValor(formData, "serial", 80) || null,
         issue: relato,
         status: "ABERTA",

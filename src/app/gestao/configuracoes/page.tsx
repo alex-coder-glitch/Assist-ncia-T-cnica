@@ -13,8 +13,8 @@ async function ConteudoConfiguracoes() {
   const config = await obterConfiguracoes();
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[1fr_1.2fr]">
-      <section className="rounded-2xl border border-borda bg-superficie/50 p-6">
+    <div className="grid gap-6 lg:grid-cols-[1fr_1.2fr] lg:gap-8">
+      <section className="min-w-0 rounded-2xl border border-borda bg-superficie/50 p-4 sm:p-6">
         <h2 className="mb-5 font-semibold">Dados da assistência</h2>
         <FormularioConfiguracoes
           name={config.name}
@@ -24,7 +24,7 @@ async function ConteudoConfiguracoes() {
         />
       </section>
 
-      <section className="rounded-2xl border border-borda bg-superficie/50 p-6">
+      <section className="min-w-0 rounded-2xl border border-borda bg-superficie/50 p-4 sm:p-6">
         <h2 className="font-semibold">Pré-visualização</h2>
         <p className="mt-1 text-sm text-texto-suave">
           Assim o nome aparece no cabeçalho da gestão e nos relatórios impressos.

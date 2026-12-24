@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Sem conexão — TechAssist</title>
+    <style>
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #0b1220;
+        color: #e7eaf2;
+        font-family: system-ui, -apple-system, sans-serif;
+        padding: 1.5rem;
+        box-sizing: border-box;
+      }
+      .card {
+        max-width: 24rem;
+        width: 100%;
+        background: #131c2e;
+        border: 1px solid rgba(231, 234, 242, 0.12);
+        border-radius: 1rem;
+        padding: 2rem;
+        text-align: center;
+      }
+      h1 { margin: 0 0 0.5rem; font-size: 1.25rem; }
+      p { margin: 0 0 1.5rem; color: #9aa3b5; font-size: 0.9rem; line-height: 1.5; }
+      button {
+        border: 0;
+        background: #38bdf8;
+        color: #0b1220;
+        font-weight: 600;
+        padding: 0.75rem 1.25rem;
+        border-radius: 0.75rem;
+        cursor: pointer;
+        width: 100%;
+        font-size: 0.95rem;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <h1>Você está sem conexão</h1>
+      <p>Verifique sua internet e tente novamente para acessar os dados atualizados do TechAssist.</p>
+      <button type="button" onclick="window.location.reload()">Tentar novamente</button>
+    </main>
+  </body>
+</html>
